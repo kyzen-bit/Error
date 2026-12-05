@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090610">
+<title>SAHAZ BAND CHECKER</title>
+<style>
+:root{color-scheme:dark;--purple:#a970ff;--green:#35e99b;--red:#ff6262}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:radial-gradient(ellipse at top,#211038,#090610 55%,#050505);color:#fff;min-height:100vh}
+header{position:sticky;top:0;z-index:5;padding:18px 5%;background:#090610f5;border-bottom:1px solid #792cff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:21px;font-weight:900;color:#c49aff}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;font-weight:bold;color:white;background:#281344;transition:.2s}
+button:hover{background:#54218d}
+nav button.active{background:#812cff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #c49aff;outline-offset:2px}
+main{max-width:1150px;margin:auto;padding:30px 20px 45px}
+h1{text-align:center;font-size:clamp(26px,5vw,36px);margin:25px 0 12px}
+h1 span{color:#c49aff}
+.subtitle{text-align:center;color:#aaa;margin:0 auto 32px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:#140d20;border:1px solid #6333a0;border-radius:15px;padding:22px;margin-bottom:20px;box-shadow:0 8px 28px #0005}
+.card h3{color:#c49aff;margin-bottom:12px}
+.number{font-size:35px;font-weight:800}
+.green{color:var(--green)}.red{color:var(--red)}.purple{color:#bd83ff}
+input,textarea{display:block;width:100%;padding:14px;margin:10px 0;border:1px solid #6333a0;border-radius:9px;background:#090610;color:white;font:inherit}
+textarea{resize:vertical;min-height:145px}
+input::placeholder,textarea::placeholder{color:#81778c}
+.primary{display:block;width:100%;padding:14px;margin-top:10px;background:linear-gradient(90deg,#792cff,#a04cff)}
+.secondary{width:100%;margin-top:10px}
+.result{margin-top:17px;padding:15px;border-radius:10px;background:#211530;border:1px solid #ffffff14;line-height:1.8;overflow-wrap:anywhere}
+.notice{color:#c8b8dc;font-size:13px;margin-top:10px;line-height:1.6}
+.hidden{display:none!important}
+.history-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 2px;border-bottom:1px solid #ffffff19;flex-wrap:wrap;overflow-wrap:anywhere}
+.status{font-size:12px;font-weight:800}
+.empty{color:#aaa;text-align:center;padding:20px 5px}
+footer{text-align:center;padding:24px;color:#888;font-size:13px}
+@media(max-width:700px){header{justify-content:center}.logo{text-align:center}nav{justify-content:center}nav button{padding:9px 11px;font-size:12px}.stats{grid-template-columns:1fr;gap:10px}.card{padding:18px}main{padding:22px 14px 35px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">⚡ SAHAZ BAND CHECKER</div>
+<nav aria-label="Main navigation">
+<button type="button" class="active" onclick="showTab('dashboard',this)">Dashboard</button>
+<button type="button" onclick="showTab('checker',this)">Checker</button>
+<button type="button" onclick="showTab('bulk',this)">Bulk Check</button>
+<button type="button" onclick="showTab('history',this)">History</button>
+<button type="button" onclick="showTab('settings',this)">Settings</button>
+</nav>
+</header>
+<main>
+<section id="dashboard">
+<h1>Welcome to <span>SAHAZ BAND CHECKER</span></h1>
+<p class="subtitle">Premium Phone Number Validation Dashboard</p>
+<div class="stats">
+<div class="card"><h3>Total Checked</h3><div class="number purple" id="total">0</div></div>
+<div class="card"><h3>Valid Formats</h3><div class="number green" id="valid">0</div></div>
+<div class="card"><h3>Invalid Formats</h3><div class="number red" id="invalid">0</div></div>
+</div>
+<div class="card" style="margin-top:25px"><h3>Recent Checking History</h3><div id="recent" class="empty">No checks yet.</div></div>
+</section>
+<section id="checker" class="hidden">
+<h1><span>Number Checker</span></h1><p class="subtitle">Check the international phone number format</p>
+<div class="card"><h3>Enter Phone Number</h3>
+<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Example: +94771234567" aria-label="Phone number">
+<button type="button" class="primary" onclick="checkNumber()">CHECK NUMBER</button>
+<button type="button" class="secondary" onclick="clearSingle()">CLEAR</button>
+<div id="result" aria-live="polite"></div>
+<p class="notice">This checks number formatting only. It cannot determine whether a number is registered on WhatsApp or banned from WhatsApp.</p>
+</div></section>
+<section id="bulk" class="hidden">
+<h1><span>Bulk Checker</span></h1><p class="subtitle">Validate multiple phone number formats, one number per line</p>
+<div class="card">
+<textarea id="bulkNumbers" placeholder="Enter numbers&#10;+94771234567&#10;+94761234567" aria-label="Multiple phone numbers"></textarea>
+<button type="button" class="primary" onclick="bulkCheck()">CHECK ALL NUMBERS</button>
+<div id="bulkResult" aria-live="polite"></div>
+<button type="button" class="secondary" onclick="downloadCSV()">DOWNLOAD CSV</button>
+<p class="notice">Bulk checking validates formats locally. It does not contact WhatsApp or verify account status.</p>
+</div></section>
+<section id="history" class="hidden">
+<h1><span>Checking History</span></h1>
+<div class="card"><div id="historyList" class="empty">No history available.</div><button type="button" onclick="clearHistory()" class="primary">CLEAR HISTORY</button></div>
+</section>
+<section id="settings" class="hidden">
+<h1><span>Settings</span></h1>
+<div class="card"><h3>About SAHAZ BAND CHECKER</h3><p>Premium phone number format validation tool.</p><br><small>Version 1.1.0</small><p class="notice">History is stored in this browser on this device and is not synced to other devices.</p></div>
+</section>
+</main>
+<footer>© <span id="year"></span> SAHAZ BAND CHECKER | All Rights Reserved</footer>
+<script>
+"use strict";
+const STORAGE_KEY="sahaz-history";
+let historyData=loadHistory();
+let csvData=[];
+
+function loadHistory(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return [];
+    const data=JSON.parse(raw);
+    if(!Array.isArray(data))return [];
+    return data.filter(x=>x&&typeof x.phone==="string"&&typeof x.valid==="boolean"&&typeof x.time==="string").slice(0,100);
+  }catch(error){console.warn("Could not load history:",error);return [];}
+}
+function saveHistory(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(historyData));}
+  catch(error){console.warn("Could not save history:",error);alert("History could not be saved in this browser.");}
+  updateDashboard();
+}
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showTab(tab,button){
+  const target=document.getElementById(tab);
+  if(!target)return;
+  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+  target.classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  if(button)button.classList.add("active");
+  if(tab==="history")renderHistory();
+}
+// Basic E.164-style format check only; it does not prove that a number is active.
+function validate(phone){return /^\+[1-9]\d{7,14}$/.test(phone);}
+function addToHistory(phone,valid){
+  historyData.unshift({phone,valid,status:valid?"Valid Format":"Invalid Format",time:new Date().toLocaleString()});
+  historyData=historyData.slice(0,100);
+  saveHistory();
+}
+function checkNumber(){
+  const input=document.getElementById("phone");
+  const result=document.getElementById("result");
+  const phone=input.value.trim();
+  if(!phone){result.innerHTML='<div class="result red">Please enter a phone number.</div>';input.focus();return;}
+  const valid=validate(phone);
+  addToHistory(phone,valid);
+  result.innerHTML=`<div class="result"><strong class="${valid?"green":"red"}">${valid?"✓ Valid Phone Number Format":"✕ Invalid Phone Number Format"}</strong><br>Number: ${escapeHTML(phone)}<br>Format status: ${valid?"Valid":"Invalid"}<br><small>WhatsApp ban status: Unable to verify. This tool does not access WhatsApp account status.</small></div>`;
+}
+function clearSingle(){document.getElementById("phone").value="";document.getElementById("result").innerHTML="";}
+function bulkCheck(){
+  const numbers=document.getElementById("bulkNumbers").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const output=document.getElementById("bulkResult");
+  if(!numbers.length){output.innerHTML='<div class="result red">Please enter at least one number.</div>';return;}
+  csvData=numbers.map(phone=>({phone,valid:validate(phone)}));
+  const validCount=csvData.filter(x=>x.valid).length;
+  output.innerHTML=`<div class="result"><strong>Bulk check completed</strong><br>Total: ${csvData.length}<br><span class="green">Valid formats: ${validCount}</span><br><span class="red">Invalid formats: ${csvData.length-validCount}</span></div><div class="result">${csvData.map(x=>`<div class="history-item"><span>${escapeHTML(x.phone)}</span><strong class="status ${x.valid?"green":"red"}">${x.valid?"VALID FORMAT":"INVALID FORMAT"}</strong></div>`).join("")}</div>`;
+  csvData.forEach(x=>addToHistory(x.phone,x.valid));
+}
+function downloadCSV(){
+  if(!csvData.length){alert("Please run a bulk check first.");return;}
+  const quote=value=>'"'+String(value).replace(/"/g,'""')+'"';
+  const rows=[["Phone Number","Format Status"],...csvData.map(x=>[x.phone,x.valid?"Valid":"Invalid"])];
+  const blob=new Blob(["\uFEFF"+rows.map(row=>row.map(quote).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="sahaz-check-results.csv";document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function renderHistory(){
+  const box=document.getElementById("historyList");
+  box.innerHTML=historyData.length?historyData.map(x=>`<div class="history-item"><div>${escapeHTML(x.phone)}<br><small>${escapeHTML(x.time)}</small></div><strong class="status ${x.valid?"green":"red"}">${x.valid?"VALID FORMAT":"INVALID FORMAT"}</strong></div>`).join(""):'<p class="empty">No history available.</p>';
+}
+function updateDashboard(){
+  const validCount=historyData.filter(x=>x.valid).length;
+  document.getElementById("total").textContent=historyData.length;
+  document.getElementById("valid").textContent=validCount;
+  document.getElementById("invalid").textContent=historyData.length-validCount;
+  document.getElementById("recent").innerHTML=historyData.length?historyData.slice(0,5).map(x=>`<div class="history-item"><span>${escapeHTML(x.phone)}</span><strong class="status ${x.valid?"green":"red"}">${x.valid?"VALID":"INVALID"}</strong></div>`).join(""):'<p class="empty">No checks yet.</p>';
+}
+function clearHistory(){
+  if(!confirm("Are you sure you want to clear all checking history?"))return;
+  historyData=[];csvData=[];
+  try{localStorage.removeItem(STORAGE_KEY);}catch(error){console.warn("Could not clear history:",error);}
+  updateDashboard();renderHistory();
+}
+document.getElementById("year").textContent=new Date().getFullYear();
+updateDashboard();
+</script>
+</body>
+</html>
